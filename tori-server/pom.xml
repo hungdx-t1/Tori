@@ -77,6 +77,10 @@
     <build>
         <plugins>
             <plugin>
+                <groupId>org.apache.logging.log4j</groupId>
+                <artifactId>log4j-transform-maven-shade-plugin-extensions</artifactId>
+            </plugin>
+            <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-shade-plugin</artifactId>
                 <version>3.6.0</version>
@@ -117,6 +121,16 @@
                                         <exclude>META-INF/DEPENDENCIES</exclude>
                                         <exclude>module-info.class</exclude>
                                         <exclude>META-INF/versions/**/module-info.class</exclude>
+
+                                        <exclude>natives/linux-x86/**</exclude>
+                                        <exclude>natives/linux-arm/**</exclude>
+                                        <exclude>natives/linux-armhf/**</exclude>
+                                        <exclude>natives/linux-aarch32/**</exclude>
+                                        <exclude>natives/win-x86/**</exclude>
+                                        <exclude>natives/win32-x86/**</exclude>
+                                        <exclude>**/*-x86.dll</exclude>
+                                        <exclude>**/*-x86.so</exclude>
+                                        <exclude>**/*_x86.so</exclude>
                                     </excludes>
                                 </filter>
                             </filters>
