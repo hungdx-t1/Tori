@@ -4,6 +4,7 @@ import com.dianxin.tori.base.annotations.ReleasedSince;
 import org.jetbrains.annotations.Unmodifiable;
 import org.jspecify.annotations.NullMarked;
 
+import java.util.Iterator;
 import java.util.Map;
 import java.util.Objects;
 
@@ -17,7 +18,7 @@ import java.util.Objects;
  */
 @NullMarked
 @SuppressWarnings("unused")
-public interface UniqueMap<K, V> {
+public interface UniqueMap<K, V> extends Iterable<UniqueMap.Entry<K, V>> {
 
     /**
      * Associates the specified value with the specified key in this map.
@@ -92,6 +93,31 @@ public interface UniqueMap<K, V> {
      * @return an unmodifiable map containing all key-value pairs
      */
     @Unmodifiable Map<K, V> getAll();
+
+    /**
+     * Wraps a {@link Map.Entry} iterator into a {@link UniqueMap.Entry} iterator,
+     * delegating {@link Iterator#hasNext()}, {@link Iterator#next()}, and {@link Iterator#remove()}.
+     */
+    @ReleasedSince("26.11.0")
+    default Iterator<Entry<K, V>> toEntryIterator(Iterator<Map.Entry<K, V>> source) {
+        return new Iterator<>() {
+            @Override
+            public boolean hasNext() {
+                return source.hasNext();
+            }
+
+            @Override
+            public Entry<K, V> next() {
+                Map.Entry<K, V> entry = source.next();
+                return Entry.of(entry.getKey(), entry.getValue());
+            }
+
+            @Override
+            public void remove() {
+                source.remove();
+            }
+        };
+    }
 
     /**
      * Returns an unmodifiable {@link UniqueMap} containing the given key-value mappings.

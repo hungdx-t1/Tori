@@ -1,8 +1,11 @@
 package com.dianxin.tori.base.collections;
 
-import org.jspecify.annotations.NonNull;
+import com.dianxin.tori.base.annotations.ReleasedSince;
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.Map;
 import java.util.Objects;
 
@@ -17,6 +20,7 @@ import java.util.Objects;
  * @param <K> the type of keys maintained by this map
  * @param <V> the type of mapped values
  */
+@NullMarked
 @SuppressWarnings("unused")
 public class BiUniqueMap<K, V> implements UniqueMap<K, V> {
     private final Map<K, V> keyToValue = new HashMap<>();
@@ -36,7 +40,7 @@ public class BiUniqueMap<K, V> implements UniqueMap<K, V> {
      * @throws IllegalArgumentException if the specified map contains duplicate values or keys
      */
     public BiUniqueMap(Map<K, V> map) {
-        if (map == null) return;
+        Objects.requireNonNull(map);
         for (Map.Entry<K, V> entry : map.entrySet()) {
             putUnique(entry.getKey(), entry.getValue());
         }
@@ -50,7 +54,7 @@ public class BiUniqueMap<K, V> implements UniqueMap<K, V> {
      * @param simpleKeyValue the single key-value container used to populate this map, may be {@code null}
      */
     public BiUniqueMap(Entry<K, V> simpleKeyValue) {
-        if (simpleKeyValue == null) return;
+        Objects.requireNonNull(simpleKeyValue);
         putUnique(simpleKeyValue.key(), simpleKeyValue.value());
     }
 
@@ -111,7 +115,39 @@ public class BiUniqueMap<K, V> implements UniqueMap<K, V> {
     }
 
     @Override
-    public @NonNull Map<K, V> getAll() {
+    public Map<K, V> getAll() {
         return Map.copyOf(keyToValue);
+    }
+
+    @Override
+    @ReleasedSince("26.11.0")
+    public Iterator<Entry<K, V>> iterator() {
+        Iterator<Map.Entry<K, V>> entryIterator = keyToValue.entrySet().iterator();
+        return new Iterator<>() {
+            @Nullable
+            private Entry<K, V> lastReturned;
+
+            @Override
+            public boolean hasNext() {
+                return entryIterator.hasNext();
+            }
+
+            @Override
+            public Entry<K, V> next() {
+                Map.Entry<K, V> entry = entryIterator.next();
+                lastReturned = Entry.of(entry.getKey(), entry.getValue());
+                return lastReturned;
+            }
+
+            @Override
+            public void remove() {
+                if (lastReturned == null) {
+                    throw new IllegalStateException();
+                }
+                entryIterator.remove();
+                valueToKey.remove(lastReturned.value());
+                lastReturned = null;
+            }
+        };
     }
 }
