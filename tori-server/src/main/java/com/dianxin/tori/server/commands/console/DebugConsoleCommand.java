@@ -3,6 +3,12 @@ package com.dianxin.tori.server.commands.console;
 import com.dianxin.tori.base.annotations.ReleasedSince;
 import com.dianxin.tori.base.console.commands.AbstractConsoleCommand;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.HashMap;
+import java.util.Map;
+
 /**
  * A console command that provides debugging information about the system environment.
  * <p>
@@ -68,11 +74,45 @@ public class DebugConsoleCommand extends AbstractConsoleCommand {
      */
     private void displayEnvironmentInfo() {
         StringBuilder builder = new StringBuilder("Environment Information:\n");
+
         builder.append("- Java version: ").append(System.getProperty("java.version")).append("\n");
         builder.append("- Java VM: ").append(System.getProperty("java.vm.name")).append("\n");
         builder.append("- Java VM architecture: ").append(System.getProperty("os.arch")).append("\n");
         builder.append("- OS: ").append(System.getProperty("os.name")).append("\n");
         builder.append("- OS version: ").append(System.getProperty("os.version")).append("\n");
+
+        // Linux distribution
+        Map<String, String> osInfo = readOsRelease();
+
+        builder.append("- Linux Distribution: ")
+                .append(osInfo.getOrDefault("PRETTY_NAME", "Unknown"))
+                .append("\n");
+
+        builder.append("  * ID: ")
+                .append(osInfo.getOrDefault("ID", "Unknown"))
+                .append("\n");
+
+        builder.append("  * Version: ")
+                .append(osInfo.getOrDefault("VERSION_ID", "Unknown"))
+                .append("\n");
+
+        // C Library
+        builder.append("- C Library: ")
+                .append(detectCLibrary())
+                .append("\n");
+
+        // Architecture
+        String arch = System.getProperty("os.arch", "unknown");
+        String normalizedArch = switch (arch.toLowerCase()) {
+            case "amd64", "x86_64" -> "x86_64 (64-bit)";
+            case "aarch64", "arm64" -> "ARM64";
+            case "x86", "i386", "i686" -> "x86 (32-bit)";
+            default -> arch;
+        };
+
+        builder.append("- Normalized Architecture: ")
+                .append(normalizedArch)
+                .append("\n");
 
         // Memory information
         Runtime runtime = Runtime.getRuntime();
@@ -88,6 +128,98 @@ public class DebugConsoleCommand extends AbstractConsoleCommand {
         builder.append("  * Max: ").append(formatBytes(maxMemory)).append("\n");
 
         getLogger().info(builder.toString());
+    }
+
+    private Map<String, String> readOsRelease() {
+        Map<String, String> info = new HashMap<>();
+
+        Path path = Path.of("/etc/os-release");
+
+        if (!Files.isReadable(path)) {
+            return info;
+        }
+
+        try {
+            for (String line : Files.readAllLines(path)) {
+                line = line.trim();
+
+                if (line.isEmpty() || line.startsWith("#")) {
+                    continue;
+                }
+
+                int separator = line.indexOf('=');
+
+                if (separator <= 0) {
+                    continue;
+                }
+
+                String key = line.substring(0, separator).trim();
+                String value = line.substring(separator + 1).trim();
+
+                // Remove surrounding quotes
+                if (value.length() >= 2 &&
+                        ((value.startsWith("\"") && value.endsWith("\"")) ||
+                                (value.startsWith("'") && value.endsWith("'")))) {
+                    value = value.substring(1, value.length() - 1);
+                }
+
+                info.put(key, value);
+            }
+        } catch (IOException ignored) {
+            // Distribution information unavailable
+        }
+
+        return info;
+    }
+
+    private String detectCLibrary() {
+        Path[] directories = {
+                Path.of("/lib"),
+                Path.of("/lib64"),
+                Path.of("/usr/lib"),
+                Path.of("/usr/lib64")
+        };
+
+        boolean hasMusl = false;
+        boolean hasGlibc = false;
+
+        for (Path directory : directories) {
+            if (!Files.isDirectory(directory)) {
+                continue;
+            }
+
+            try (var files = Files.list(directory)) {
+                var names = files
+                        .map(path -> path.getFileName().toString())
+                        .toList();
+
+                if (names.stream().anyMatch(name -> name.startsWith("ld-musl-"))) {
+                    hasMusl = true;
+                }
+
+                if (names.stream().anyMatch(name ->
+                        name.startsWith("ld-linux-") ||
+                                name.equals("libc.so.6"))) {
+                    hasGlibc = true;
+                }
+            } catch (IOException ignored) {
+                // Directory is inaccessible
+            }
+        }
+
+        if (hasMusl && hasGlibc) {
+            return "Both glibc and musl detected";
+        }
+
+        if (hasMusl) {
+            return "musl libc";
+        }
+
+        if (hasGlibc) {
+            return "glibc";
+        }
+
+        return "Unknown (unable to detect)";
     }
 
     /**
