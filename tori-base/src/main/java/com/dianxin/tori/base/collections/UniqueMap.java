@@ -4,9 +4,8 @@ import com.dianxin.tori.base.annotations.ReleasedSince;
 import org.jetbrains.annotations.Unmodifiable;
 import org.jspecify.annotations.NullMarked;
 
-import java.util.Iterator;
-import java.util.Map;
-import java.util.Objects;
+import java.io.Serializable;
+import java.util.*;
 
 /**
  * A map that enforces a one-to-one (bijective) mapping between keys and values.
@@ -153,6 +152,28 @@ public interface UniqueMap<K, V> extends Iterable<UniqueMap.Entry<K, V>> {
 
         public static <K, V> Entry<K, V> of(K key, V value) {
             return new Entry<>(key, value);
+        }
+
+        public static <K extends Comparable<? super K>, V> Comparator<Entry<K, V>> comparingByKey() {
+            return (Comparator<Entry<K, V>> & Serializable)
+                    (c1, c2) -> c1.key().compareTo(c2.key());
+        }
+
+        public static <K, V extends Comparable<? super V>> Comparator<Entry<K, V>> comparingByValue() {
+            return (Comparator<Entry<K, V>> & Serializable)
+                    (c1, c2) -> c1.value().compareTo(c2.value());
+        }
+
+        public static <K, V> Comparator<Entry<K, V>> comparingByKey(Comparator<? super K> cmp) {
+            Objects.requireNonNull(cmp);
+            return (Comparator<Entry<K, V>> & Serializable)
+                    (c1, c2) -> cmp.compare(c1.key(), c2.key());
+        }
+
+        public static <K, V> Comparator<Entry<K, V>> comparingByValue(Comparator<? super V> cmp) {
+            Objects.requireNonNull(cmp);
+            return (Comparator<Entry<K, V>> & Serializable)
+                    (c1, c2) -> cmp.compare(c1.value(), c2.value());
         }
     }
 }
