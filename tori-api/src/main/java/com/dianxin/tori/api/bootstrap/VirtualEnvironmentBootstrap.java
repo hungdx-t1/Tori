@@ -1,6 +1,6 @@
 package com.dianxin.tori.api.bootstrap;
 
-import io.github.cdimascio.dotenv.Dotenv;
+import com.dianxin.tori.base.recode.cdimascio.dotenv.Dotenv;
 import org.jspecify.annotations.NullMarked;
 
 /**
@@ -83,7 +83,7 @@ import org.jspecify.annotations.NullMarked;
 public final class VirtualEnvironmentBootstrap {
     static {
         Dotenv dotenv = Dotenv.configure().ignoreIfMissing().load();
-        dotenv.entries().forEach(entry -> System.setProperty(entry.getKey(), entry.getValue()));
+        dotenv.entries().forEach(entry -> System.setProperty(entry.key(), entry.value()));
     }
 
     private VirtualEnvironmentBootstrap() { }

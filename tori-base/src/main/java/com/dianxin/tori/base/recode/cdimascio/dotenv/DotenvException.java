@@ -1,0 +1,23 @@
+package com.dianxin.tori.base.recode.cdimascio.dotenv;
+
+/**
+ * Signals that dotenv exception of some sort has occurred.
+ */
+@SuppressWarnings("unused")
+public class DotenvException extends RuntimeException {
+    /**
+     * Create a dotenv runtime exception with the specified detail message
+     * @param message the detail message
+     */
+    public DotenvException(String message) {
+        super(message);
+    }
+
+    /**
+     * Creates a dotenv runtime exception
+     * @param cause the cause
+     */
+    public DotenvException(Throwable cause) {
+        super(cause);
+    }
+}
