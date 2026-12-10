@@ -32,6 +32,7 @@
             <scope>compile</scope>
         </dependency>
 
+        <!-- todo exclude log4j-core or recode and shading -->
         <!-- Source: https://mvnrepository.com/artifact/net.minecrell/terminalconsoleappender -->
         <dependency>
             <groupId>net.minecrell</groupId>
@@ -62,6 +63,12 @@
             <artifactId>log4j-slf4j2-impl</artifactId>
             <version>2.26.1</version>
             <scope>compile</scope>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.slf4j</groupId>
+                    <artifactId>slf4j-api</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
 
         <!-- https://mvnrepository.com/artifact/org.slf4j/slf4j-api -->
