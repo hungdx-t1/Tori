@@ -218,12 +218,12 @@ public class Main {
                 ? filterable.getFilter()
                 : null;
 
-        Appender newAppender = TerminalConsoleAppender.createAppender(
-                appenderName,
-                filter,
-                newLayout,
-                oldAppender.ignoreExceptions()
-        );
+        var builder = TerminalConsoleAppender.newBuilder();
+        builder.setName(appenderName);
+        builder.setFilter(filter);
+        builder.setLayout(newLayout);
+        builder.setIgnoreExceptions(oldAppender.ignoreExceptions());
+        TerminalConsoleAppender newAppender = builder.build();
 
         // Start and register new appender
         newAppender.start();

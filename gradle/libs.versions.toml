@@ -39,7 +39,7 @@ junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher
 
 # tori-base
 jansi = { module = "org.fusesource.jansi:jansi", version.ref = "jansi" }
-# terminalconsoleappender = { module = "net.minecrell:terminalconsoleappender", version.ref = "terminalconsoleappender" }
+#terminalconsoleappender = { module = "net.minecrell:terminalconsoleappender", version.ref = "terminalconsoleappender" }
 terminalconsoleappender = { module = "com.github.hungdx-t1:TerminalAppender4", version.ref = "terminalconsoleappender" }
 jline-reader = { module = "org.jline:jline-reader", version.ref = "jline" }
 log4j-api = { module = "org.apache.logging.log4j:log4j-api", version.ref = "log4j" }
