@@ -1,7 +1,7 @@
 # libs.versions.toml
 
 [versions]
-tori = "26.11.0"
+tori = "27.0"
 junit = "6.1.3"
 jdave = "0.1.8"
 shadow = "9.6.1"
