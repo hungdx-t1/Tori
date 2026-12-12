@@ -24,10 +24,6 @@ import org.slf4j.LoggerFactory;
 
 import javax.swing.*;
 import java.awt.*;
-import java.io.File;
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.time.Instant;
 import java.util.Arrays;
 
@@ -278,101 +274,6 @@ public class Main {
         if (!hasOptimizedGc) {
             log.warn("⚠️ Server is running without optimized GC flags!");
             log.warn("👉 For low-latency & hosting stability, launch with: java -XX:+UseG1GC -XX:MaxGCPauseMillis=20 -jar server.jar");
-        }
-    }
-
-    // removed - this is redundant and no longer suitable for some devices
-    @SuppressWarnings({"unused", "TrailingWhitespacesInTextBlock"})
-    private static void generateStartupScripts() {
-        String batContent = """
-                @echo off
-                title Tori Server - Script
-                cls
-                
-                :: JVM Flags tối ưu cho Discord Bot: Giảm GC Pause time, tối ưu Heap và String
-                set JVM_FLAGS=-Xms128M -Xmx1024M -XX:+UseG1GC -XX:MaxGCPauseMillis=50 -XX:+UseStringDeduplication -XX:+OptimizeStringConcat
-                
-                :loop
-                echo [Tori Bootstrapper] Starting Tori Server with JVM optimizations...
-                java %JVM_FLAGS% -jar server.jar
-                set EXIT_CODE=%ERRORLEVEL%
-                
-                echo.
-                echo [Tori Bootstrapper] Server exited with code %EXIT_CODE%
-                echo.
-                
-                if %EXIT_CODE% equ 42 (
-                    echo [Tori Bootstrapper] Restart signal received (Code 42).
-                    echo [Tori Bootstrapper] Rebooting server in 3 seconds...
-                    timeout /t 3 >nul
-                    cls
-                    goto loop
-                )
-                
-                echo [Tori Bootstrapper] Server stopped permanently (Normal exit).
-                pause
-                """;
-
-        String shContent = """
-                #!/bin/bash
-                
-                # Clear terminal screen
-                clear
-                
-                # JVM Flags dành cho Linux Container / VPS
-                # - Dùng MaxRAMPercentage để tự co giãn theo giới hạn RAM của container mà không bị OOMKilled
-                # - Bật headless triệt để để không khởi tạo tài nguyên đồ họa Swing
-                # - G1GC với độ trễ cực thấp (20ms) giúp ngăn triệt để 'Thread starvation or clock leap'
-                JVM_FLAGS="-Xms128M -XX:MaxRAMPercentage=75.0 \
-                -XX:+UseG1GC \
-                -XX:MaxGCPauseMillis=20 \
-                -XX:+UseStringDeduplication \
-                -XX:+ExitOnOutOfMemoryError \
-                -Djava.awt.headless=true \
-                -Dfile.encoding=UTF-8"
-                
-                while true; do
-                    echo "[Tori Bootstrapper] Starting Tori Server on Linux Container..."
-                    
-                    java $JVM_FLAGS -jar server.jar nogui
-                    EXIT_CODE=$?
-                    
-                    echo ""
-                    echo "[Tori Bootstrapper] Server exited with code $EXIT_CODE"
-                    echo ""
-                    
-                    if [ $EXIT_CODE -eq 42 ]; then
-                        echo "[Tori Bootstrapper] Restart signal received (Code 42)."
-                        echo "[Tori Bootstrapper] Rebooting server in 3 seconds..."
-                        sleep 3
-                        clear
-                    else
-                        echo "[Tori Bootstrapper] Server stopped permanently (Normal exit)."
-                        break
-                    fi
-                done
-                """;
-
-        File batFile = new File("start.cmd");
-        File shFile = new File("start.sh");
-
-        try {
-            if (!batFile.exists()) {
-                Files.writeString(batFile.toPath(), batContent, StandardCharsets.UTF_8);
-                log.info("📝 Created startup script for Windows: start.cmd");
-            }
-
-            if (!shFile.exists()) {
-                Files.writeString(shFile.toPath(), shContent, StandardCharsets.UTF_8);
-
-                if (shFile.setExecutable(true, false)) {
-                    log.info("📝 Created executable startup script for Linux/Mac: start.sh");
-                } else {
-                    log.info("📝 Created startup script for Linux/Mac: start.sh (Please run 'chmod +x start.sh' manually)");
-                }
-            }
-        } catch (IOException e) {
-            log.error("⚠️ Failed to generate startup scripts!", e);
         }
     }
 }
