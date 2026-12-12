@@ -1,3 +1,4 @@
+// tori-server build.gradle.kts
 import com.github.jengelman.gradle.plugins.shadow.transformers.Log4j2PluginsCacheFileTransformer
 import org.gradle.api.tasks.JavaExec
 

@@ -63,7 +63,7 @@ public class Main {
         }
 
         System.setProperty("terminal.jline", "true");
-        System.setProperty("org.jline.terminal.dumb", "true");
+        // System.setProperty("org.jline.terminal.dumb", "true");
         System.setProperty("terminal.ansi", "true");
 
         log.info("Starting Tori server, please wait...");
@@ -79,6 +79,14 @@ public class Main {
         }
 
         ServerConfiguration config = ToriBootstrap.init();
+
+        System.out.println(
+                "Log4j Configuration: " +
+                        ((LoggerContext) LogManager.getContext(false))
+                                .getConfiguration()
+                                .getConfigurationSource()
+                                .getLocation()
+        );
 
         // new: load console mode
         log.info("Loading console mode via config, please wait...");
@@ -185,6 +193,7 @@ public class Main {
         );
     }
 
+
     private static void applyConsoleMode(String modeConfig) {
         ConsoleMode mode = ConsoleMode.fromString(modeConfig);
 
@@ -194,44 +203,64 @@ public class Main {
         String appenderName = "TerminalConsole";
         Appender oldAppender = config.getAppender(appenderName);
 
-        if (oldAppender != null) {
-            // create PatternLayout
-            PatternLayout newLayout = PatternLayout.newBuilder()
-                    .setPattern(mode.getPattern())
-                    .setDisableAnsi(false)
-                    .setConfiguration(config)
-                    .build();
-
-            // get old filter if available
-            Filter filter = (oldAppender instanceof Filterable filterable) ? filterable.getFilter() : null;
-
-            // create TerminalConsoleAppender instance
-            Appender newAppender = TerminalConsoleAppender.createAppender(
-                    appenderName,
-                    filter,
-                    newLayout,
-                    oldAppender.ignoreExceptions()
-            );
-
-            // enable new and disable old appender
-            newAppender.start();
-            oldAppender.stop();
-
-            // register new appender to Configuration
-            config.addAppender(newAppender);
-
-            // update appender reference for Root Logger and another logger
-            for (LoggerConfig loggerConfig : config.getLoggers().values()) {
-                if (loggerConfig.getAppenders().containsKey(appenderName)) {
-                    loggerConfig.removeAppender(appenderName);
-                    loggerConfig.addAppender(newAppender, loggerConfig.getLevel(), null);
-                }
-            }
-
-            // update context
-            context.updateLoggers();
+        if (oldAppender == null) {
+            log.warn("TerminalConsole appender was not found!");
+            return;
         }
+
+        PatternLayout newLayout = PatternLayout.newBuilder()
+                .setPattern(mode.getPattern())
+                .setDisableAnsi(false)
+                .setConfiguration(config)
+                .build();
+
+        Filter filter = (oldAppender instanceof Filterable filterable)
+                ? filterable.getFilter()
+                : null;
+
+        Appender newAppender = TerminalConsoleAppender.createAppender(
+                appenderName,
+                filter,
+                newLayout,
+                oldAppender.ignoreExceptions()
+        );
+
+        // Start and register new appender
+        newAppender.start();
+        config.addAppender(newAppender);
+
+        // Update Root Logger FIRST
+        LoggerConfig rootLogger = config.getRootLogger();
+
+        if (rootLogger.getAppenders().containsKey(appenderName)) {
+            rootLogger.removeAppender(appenderName);
+            rootLogger.addAppender(
+                    newAppender,
+                    rootLogger.getLevel(),
+                    null
+            );
+        }
+
+        // Update other loggers
+        for (LoggerConfig loggerConfig : config.getLoggers().values()) {
+            if (loggerConfig.getAppenders().containsKey(appenderName)) {
+                loggerConfig.removeAppender(appenderName);
+                loggerConfig.addAppender(
+                        newAppender,
+                        loggerConfig.getLevel(),
+                        null
+                );
+            }
+        }
+
+        // Apply changes before stopping old appender
+        context.updateLoggers();
+
+        oldAppender.stop();
+
+        log.info("Console mode successfully changed to {}.", mode.name());
     }
+
 
     public static Server getServer() {
         if(server == null) {

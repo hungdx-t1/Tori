@@ -1,3 +1,4 @@
+// tori-lavaplayer build.gradle.kts
 dependencies {
     api(project(":tori-api"))
     api(libs.lavaplayer) {

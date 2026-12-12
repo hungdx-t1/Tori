@@ -1,3 +1,5 @@
+// tori-api build.gradle.kts
+
 dependencies {
     api(project(":tori-base"))
     api(libs.jda) {

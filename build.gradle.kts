@@ -1,3 +1,4 @@
+// root build.gradle.kts
 import org.gradle.api.tasks.javadoc.Javadoc
 import org.gradle.external.javadoc.StandardJavadocDocletOptions
 
