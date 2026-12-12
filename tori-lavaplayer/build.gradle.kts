@@ -1,6 +1,5 @@
 dependencies {
-    api(project(":tori-base"))
-
+    api(project(":tori-api"))
     api(libs.lavaplayer) {
         exclude(group = "org.jsoup", module = "jsoup")
         exclude(group = "com.fasterxml.jackson.core", module = "jackson-core")

@@ -17,7 +17,6 @@ allprojects {
 }
 
 subprojects {
-    apply(plugin = "java")
     apply(plugin = "java-library")
 
     java {
@@ -41,6 +40,7 @@ subprojects {
 
     dependencies {
         testImplementation(rootProject.libs.junit.jupiter.api)
+        testRuntimeOnly(rootProject.libs.junit.platform.launcher)
         testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine:${rootProject.libs.versions.junit.get()}")
     }
 

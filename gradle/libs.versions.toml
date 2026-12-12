@@ -33,6 +33,7 @@ flatlaf = "3.8"
 
 [libraries]
 junit-jupiter-api = { module = "org.junit.jupiter:junit-jupiter-api", version.ref = "junit" }
+junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher", version.ref = "junit" }
 
 # tori-base
 jansi = { module = "org.fusesource.jansi:jansi", version.ref = "jansi" }

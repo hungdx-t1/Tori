@@ -6,8 +6,8 @@ plugins {
 }
 
 dependencies {
-    implementation(project(":tori-base"))
-    implementation(project(":tori-api"))
+    api(project(":tori-base"))
+    api(project(":tori-api"))
 
     implementation(libs.reflections) {
         exclude(group = "org.slf4j", module = "slf4j-api")
