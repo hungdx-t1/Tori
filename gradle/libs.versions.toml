@@ -1,0 +1,78 @@
+[versions]
+tori = "26.11.0"
+junit = "6.1.3"
+jdave = "0.1.8"
+shadow = "9.6.1"
+
+# tori-base
+jansi = "2.4.3"
+terminalconsoleappender = "1.3.0"
+jline = "4.7.1"
+log4j = "2.26.1"
+slf4j = "2.0.20"
+snakeyaml = "2.7"
+jackson2 = "2.21.9"
+jackson3 = "3.3.0"
+dotenv = "3.2.0"
+annotations = "26.1.0"
+jspecify = "1.0.1"
+
+# tori-api & tori-lavaplayer
+jda = "6.7.0"
+tink = "1.24.0"
+jsoup = "1.23.2"
+lavaplayer = "2.2.7"
+commons-codec = "1.23.0"
+commons-io = "2.22.0"
+rhino-engine = "1.9.2"
+lavalink-youtube = "1.18.2"
+
+# tori-server
+reflections = "0.10.2"
+flatlaf = "3.8"
+
+[libraries]
+junit-jupiter-api = { module = "org.junit.jupiter:junit-jupiter-api", version.ref = "junit" }
+
+# tori-base
+jansi = { module = "org.fusesource.jansi:jansi", version.ref = "jansi" }
+terminalconsoleappender = { module = "net.minecrell:terminalconsoleappender", version.ref = "terminalconsoleappender" }
+jline-reader = { module = "org.jline:jline-reader", version.ref = "jline" }
+log4j-api = { module = "org.apache.logging.log4j:log4j-api", version.ref = "log4j" }
+log4j-core = { module = "org.apache.logging.log4j:log4j-core", version.ref = "log4j" }
+log4j-slf4j2-impl = { module = "org.apache.logging.log4j:log4j-slf4j2-impl", version.ref = "log4j" }
+slf4j-api = { module = "org.slf4j:slf4j-api", version.ref = "slf4j" }
+snakeyaml = { module = "org.yaml:snakeyaml", version.ref = "snakeyaml" }
+jackson-core = { module = "com.fasterxml.jackson.core:jackson-core", version.ref = "jackson2" }
+jackson-databind = { module = "com.fasterxml.jackson.core:jackson-databind", version.ref = "jackson2" }
+tools-jackson-databind = { module = "tools.jackson.core:jackson-databind", version.ref = "jackson3" }
+dotenv-java = { module = "io.github.cdimascio:dotenv-java", version.ref = "dotenv" }
+annotations = { module = "org.jetbrains:annotations", version.ref = "annotations" }
+jspecify = { module = "org.jspecify:jspecify", version.ref = "jspecify" }
+
+# tori-api
+jda = { module = "net.dv8tion:JDA", version.ref = "jda" }
+tink = { module = "com.google.crypto.tink:tink", version.ref = "tink" }
+jsoup = { module = "org.jsoup:jsoup", version.ref = "jsoup" }
+
+# tori-lavaplayer
+lavaplayer = { module = "dev.arbjerg:lavaplayer", version.ref = "lavaplayer" }
+commons-codec = { module = "commons-codec:commons-codec", version.ref = "commons-codec" }
+commons-io = { module = "commons-io:commons-io", version.ref = "commons-io" }
+rhino-engine = { module = "org.mozilla:rhino-engine", version.ref = "rhino-engine" }
+lavalink-youtube-v2 = { module = "dev.lavalink.youtube:v2", version.ref = "lavalink-youtube" }
+lavalink-youtube-common = { module = "dev.lavalink.youtube:common", version.ref = "lavalink-youtube" }
+
+# tori-extension-dave
+jdave-api = { module = "club.minnced:jdave-api", version.ref = "jdave" }
+jdave-native-linux-x8664 = { module = "club.minnced:jdave-native-linux-x86-64", version.ref = "jdave" }
+jdave-native-linux-aarch64 = { module = "club.minnced:jdave-native-linux-aarch64", version.ref = "jdave" }
+jdave-native-win-x8664 = { module = "club.minnced:jdave-native-win-x86-64", version.ref = "jdave" }
+jdave-native-darwin = { module = "club.minnced:jdave-native-darwin", version.ref = "jdave" }
+
+# tori-server
+reflections = { module = "org.reflections:reflections", version.ref = "reflections" }
+flatlaf = { module = "com.formdev:flatlaf", version.ref = "flatlaf" }
+
+[plugins]
+shadow = { id = "com.gradleup.shadow", version.ref = "shadow" }
