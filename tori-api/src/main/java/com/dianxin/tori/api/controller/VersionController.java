@@ -86,6 +86,7 @@ public final class VersionController {
      *
      * @throws UnsupportedOperationException if the running Java version is lower than Java 25.
      */
+    @Deprecated
     public static void checkJavaVersionForJDaveOrThrow() {
         int javaVersion = VersionManager.getJavaVersionRunning();
         int JDAVE_REQUIRED_VERSION = Constants.JDAVE_REQUIRED_JAVA_VERSION;

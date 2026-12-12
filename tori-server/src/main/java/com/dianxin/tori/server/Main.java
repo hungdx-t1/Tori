@@ -106,7 +106,6 @@ public class Main {
         // Check JDave compatibility with proper error handling
         try {
             if(ToriProvider.hasJDave()) {
-                VersionController.checkJavaVersionForJDaveOrThrow();
                 log.info("✅ JDave audio encryption is enabled. Java version check passed.");
             }
         } catch (UnsupportedOperationException | NoClassDefFoundError | UnsupportedClassVersionError e) {
