@@ -20,6 +20,16 @@ allprojects {
 subprojects {
     apply(plugin = "java-library")
 
+    apply(plugin = "maven-publish")
+
+    configure<PublishingExtension> {
+        publications {
+            create<MavenPublication>("maven") {
+                from(components["java"])
+            }
+        }
+    }
+
     java {
         toolchain {
             languageVersion.set(JavaLanguageVersion.of(25))
