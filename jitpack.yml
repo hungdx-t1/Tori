@@ -1,7 +1,8 @@
 # ProjectDir/jitpack.yml
 
 jdk:
-  - openjdk21
+  - openjdk25
 
 install:
-  - ./mvnw clean install -DskipTests
+  - chmod +x ./gradlew
+  - ./gradlew clean publishToMavenLocal -x test --no-daemon
