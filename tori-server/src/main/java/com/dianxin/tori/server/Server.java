@@ -194,6 +194,7 @@ public class Server implements ToriServer {
         this.consoleCommandManager.register(new RestartConsoleCommand());
         this.consoleCommandManager.register(new GcConsoleCommand());
         this.consoleCommandManager.register(new UpdateConsoleCommand());
+        this.consoleCommandManager.register(new TelnetConsoleCommand());
 
         this.consoleCommandManager.startListening();
     }
