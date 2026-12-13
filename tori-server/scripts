@@ -1,2 +1,0 @@
-mvn clean package
-mvn clean package -P dave-build

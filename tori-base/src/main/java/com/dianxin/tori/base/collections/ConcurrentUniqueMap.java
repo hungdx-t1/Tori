@@ -2,12 +2,10 @@ package com.dianxin.tori.base.collections;
 
 import com.dianxin.tori.base.annotations.ReleasedSince;
 import org.jetbrains.annotations.Unmodifiable;
-import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReadWriteLock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
@@ -22,6 +20,7 @@ import java.util.concurrent.locks.ReentrantReadWriteLock;
  * @param <K> the type of keys maintained by this map
  * @param <V> the type of mapped values
  */
+@NullMarked
 @ReleasedSince("26.10.0")
 @SuppressWarnings("unused")
 public class ConcurrentUniqueMap<K, V> implements UniqueMap<K, V> {
@@ -35,7 +34,7 @@ public class ConcurrentUniqueMap<K, V> implements UniqueMap<K, V> {
 
     public ConcurrentUniqueMap() {}
 
-    public ConcurrentUniqueMap(Map<? extends K, ? extends V> map) {
+    public ConcurrentUniqueMap(@Nullable Map<? extends K, ? extends V> map) {
         if (map != null) {
             for (Map.Entry<? extends K, ? extends V> entry : map.entrySet()) {
                 putUnique(entry.getKey(), entry.getValue());
@@ -44,7 +43,7 @@ public class ConcurrentUniqueMap<K, V> implements UniqueMap<K, V> {
     }
 
     @Override
-    public void putUnique(@NonNull K key, @NonNull V value) {
+    public void putUnique(K key, V value) {
         Objects.requireNonNull(key, "Key must not be null");
         Objects.requireNonNull(value, "Value must not be null");
 
@@ -64,7 +63,6 @@ public class ConcurrentUniqueMap<K, V> implements UniqueMap<K, V> {
         }
     }
 
-    @NonNull
     @Override
     public V get(K key) {
         readLock.lock();
@@ -75,7 +73,6 @@ public class ConcurrentUniqueMap<K, V> implements UniqueMap<K, V> {
         }
     }
 
-    @NonNull
     @Override
     public K getKeyByValue(V value) {
         readLock.lock();
@@ -144,7 +141,7 @@ public class ConcurrentUniqueMap<K, V> implements UniqueMap<K, V> {
 
     @SuppressWarnings("Java9CollectionFactory")
     @Override
-    public @Unmodifiable @NonNull Map<K, V> getAll() {
+    public @Unmodifiable Map<K, V> getAll() {
         readLock.lock();
         try {
             // Snapshot copy on read lock for thread-safe
@@ -152,5 +149,21 @@ public class ConcurrentUniqueMap<K, V> implements UniqueMap<K, V> {
         } finally {
             readLock.unlock();
         }
+    }
+
+    @Override
+    @ReleasedSince("26.11.0")
+    public Iterator<Entry<K, V>> iterator() {
+        List<Entry<K, V>> snapshot;
+        readLock.lock();
+        try {
+            snapshot = new ArrayList<>(keyToValue.size());
+            for (Map.Entry<K, V> entry : keyToValue.entrySet()) {
+                snapshot.add(Entry.of(entry.getKey(), entry.getValue()));
+            }
+        } finally {
+            readLock.unlock();
+        }
+        return Collections.unmodifiableList(snapshot).iterator();
     }
 }

@@ -204,7 +204,7 @@ public interface FutureAction<T> {
     @Nullable BooleanSupplier getChecks();
 
     /**
-     * Appends a new check to the existing ones using a logical AND (&&).
+     * Appends a new check to the existing ones using a logical AND (&amp;&amp;).
      * Both the existing checks and the new check must pass for the action to execute.
      *
      * @param checks The new condition to append.

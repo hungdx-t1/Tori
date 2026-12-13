@@ -20,20 +20,16 @@ jobs:
         with:
           java-version: '25'
           distribution: 'temurin'
-          cache: maven
 
-      - name: Build Core version
-        run: mvn -B package -DskipTests --file pom.xml
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
 
-      - name: Build Full DAVE version
-        run: mvn -B package -P dave-build -DskipTests --file pom.xml
+      - name: Build Core & Full DAVE JARs
+        run: ./gradlew :tori-server:shadowJar :tori-server:shadowJarDave -x test --no-daemon
 
-      # upload all jar files (contains extension-dave)
       - name: Upload Build Artifact
         uses: actions/upload-artifact@v4
         with:
           name: Tori-Build-${{ github.sha }}
           path: |
-            tori-api/target/*.jar
-            tori-server/target/*.jar
-            tori-extension-dave/target/*.jar
+            tori-*/build/libs/*.jar

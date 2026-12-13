@@ -4,8 +4,8 @@ import com.dianxin.tori.base.annotations.ReleasedSince;
 import org.jetbrains.annotations.Unmodifiable;
 import org.jspecify.annotations.NullMarked;
 
-import java.util.Map;
-import java.util.Objects;
+import java.io.Serializable;
+import java.util.*;
 
 /**
  * A map that enforces a one-to-one (bijective) mapping between keys and values.
@@ -17,7 +17,7 @@ import java.util.Objects;
  */
 @NullMarked
 @SuppressWarnings("unused")
-public interface UniqueMap<K, V> {
+public interface UniqueMap<K, V> extends Iterable<UniqueMap.Entry<K, V>> {
 
     /**
      * Associates the specified value with the specified key in this map.
@@ -94,6 +94,31 @@ public interface UniqueMap<K, V> {
     @Unmodifiable Map<K, V> getAll();
 
     /**
+     * Wraps a {@link Map.Entry} iterator into a {@link UniqueMap.Entry} iterator,
+     * delegating {@link Iterator#hasNext()}, {@link Iterator#next()}, and {@link Iterator#remove()}.
+     */
+    @ReleasedSince("26.11.0")
+    default Iterator<Entry<K, V>> toEntryIterator(Iterator<Map.Entry<K, V>> source) {
+        return new Iterator<>() {
+            @Override
+            public boolean hasNext() {
+                return source.hasNext();
+            }
+
+            @Override
+            public Entry<K, V> next() {
+                Map.Entry<K, V> entry = source.next();
+                return Entry.of(entry.getKey(), entry.getValue());
+            }
+
+            @Override
+            public void remove() {
+                source.remove();
+            }
+        };
+    }
+
+    /**
      * Returns an unmodifiable {@link UniqueMap} containing the given key-value mappings.
      *
      * @param <R1>    the key type
@@ -127,6 +152,28 @@ public interface UniqueMap<K, V> {
 
         public static <K, V> Entry<K, V> of(K key, V value) {
             return new Entry<>(key, value);
+        }
+
+        public static <K extends Comparable<? super K>, V> Comparator<Entry<K, V>> comparingByKey() {
+            return (Comparator<Entry<K, V>> & Serializable)
+                    (c1, c2) -> c1.key().compareTo(c2.key());
+        }
+
+        public static <K, V extends Comparable<? super V>> Comparator<Entry<K, V>> comparingByValue() {
+            return (Comparator<Entry<K, V>> & Serializable)
+                    (c1, c2) -> c1.value().compareTo(c2.value());
+        }
+
+        public static <K, V> Comparator<Entry<K, V>> comparingByKey(Comparator<? super K> cmp) {
+            Objects.requireNonNull(cmp);
+            return (Comparator<Entry<K, V>> & Serializable)
+                    (c1, c2) -> cmp.compare(c1.key(), c2.key());
+        }
+
+        public static <K, V> Comparator<Entry<K, V>> comparingByValue(Comparator<? super V> cmp) {
+            Objects.requireNonNull(cmp);
+            return (Comparator<Entry<K, V>> & Serializable)
+                    (c1, c2) -> cmp.compare(c1.value(), c2.value());
         }
     }
 }

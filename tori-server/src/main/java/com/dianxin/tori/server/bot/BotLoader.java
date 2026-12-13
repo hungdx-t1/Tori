@@ -3,6 +3,7 @@ package com.dianxin.tori.server.bot;
 import com.dianxin.tori.api.bot.IBotLoader;
 import com.dianxin.tori.api.bot.IBotMeta;
 import com.dianxin.tori.api.bot.JavaDiscordBot;
+import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -15,10 +16,12 @@ import java.net.URL;
 import java.net.URLClassLoader;
 import java.nio.file.NoSuchFileException;
 import java.util.*;
+import java.util.jar.JarEntry;
+import java.util.jar.JarFile;
 
 @SuppressWarnings({"unused", "ResultOfMethodCallIgnored"})
 public class BotLoader implements IBotLoader {
-    private final Logger logger = LoggerFactory.getLogger(BotLoader.class);
+    private static final Logger logger = LoggerFactory.getLogger(BotLoader.class);
     private final List<JavaDiscordBot> activeBots = new ArrayList<>();
 
     public void loadBots() throws Exception {
@@ -78,6 +81,74 @@ public class BotLoader implements IBotLoader {
     /**
      * Method read bot.yml with URLClassLoader is streamed to reuse
      */
+    private IBotMeta getBotMetaFromJarFile(File jarFile) throws IOException {
+        try (JarFile jar = new JarFile(jarFile)) {
+            JarEntry entry = jar.getJarEntry("bot.yml");
+            if (entry == null) {
+                throw new NoSuchFileException("bot.yml not found on file: " + jarFile.getName());
+            }
+
+            try (InputStream is = jar.getInputStream(entry)) {
+                Yaml yaml = new Yaml();
+                Map<String, Object> config = yaml.load(is);
+                if (config == null) {
+                    throw new IllegalStateException("bot.yml is empty in: " + jarFile.getName());
+                }
+
+                Object nameObj = config.get("name");
+                Object authorObj = config.get("author");
+                Object mainObj = config.get("main");
+                Object ownerIdObj = config.get("ownerId");
+
+                if (nameObj == null || String.valueOf(nameObj).isBlank()) {
+                    throw new IllegalStateException("Name field ('name') is not specified");
+                }
+                if (authorObj == null || String.valueOf(authorObj).isBlank()) {
+                    throw new IllegalStateException("Author field ('author') is not specified");
+                }
+                if (mainObj == null || String.valueOf(mainObj).isBlank()) {
+                    throw new IllegalStateException("Main class path field ('main') is not specified");
+                }
+                if (ownerIdObj == null || String.valueOf(ownerIdObj).isBlank()) {
+                    throw new IllegalStateException("Owner ID field ('ownerId') is not specified");
+                }
+
+                String botName = String.valueOf(nameObj);
+                String desc = config.get("description") != null ? String.valueOf(config.get("description")) : "";
+                String version = config.get("version") != null ? String.valueOf(config.get("version")) : "unknown-version";
+                String author = String.valueOf(authorObj);
+                String mainClassPath = String.valueOf(mainObj);
+                String botWebsite = config.get("website") != null ? String.valueOf(config.get("website")) : null;
+                String ownerId = String.valueOf(ownerIdObj);
+
+                List<String> contributors = new ArrayList<>();
+                Object rawContribs = config.get("contributors");
+                if (rawContribs instanceof List<?> list) {
+                    for (Object o : list) contributors.add(String.valueOf(o));
+                } else if (rawContribs instanceof String str && !str.isBlank()) {
+                    contributors.addAll(Arrays.asList(str.split(",\\s*")));
+                }
+
+                return new BotMeta(
+                        botName,
+                        desc,
+                        version,
+                        author,
+                        contributors.isEmpty() ? List.of() : List.copyOf(contributors),
+                        mainClassPath,
+                        botWebsite,
+                        ownerId
+                );
+            }
+        }
+    }
+
+    /**
+     * Method read bot.yml with URLClassLoader is streamed to reuse
+     */
+
+    // "26.11.0 - fix zip file closed when re-enable bot"
+    @ApiStatus.Obsolete
     private IBotMeta getBotMetaFromJarFile(URLClassLoader childLoader, File jarFile) throws IOException {
         // find file bot.yml in file jar
         URL yamlUrl = childLoader.findResource("bot.yml");
@@ -255,11 +326,11 @@ public class BotLoader implements IBotLoader {
     }
 
     public void shutdownAll() {
-        System.out.println("🛑 Disabling all bots...");
+        logger.info("🛑 Disabling all bots...");
         for (JavaDiscordBot bot : activeBots) {
             bot.onShutdown();
         }
-        System.out.println("✅ All bots are shutdown successfully!");
+        logger.info("✅ All bots are shutdown successfully!");
     }
 
     /**
@@ -295,7 +366,49 @@ public class BotLoader implements IBotLoader {
             }
 
             // Initialize ClassLoader for the bot
-            URL jarUrl = jarFile.toURI().toURL();
+            URLClassLoader botClassLoader = null;
+            try {
+                IBotMeta meta = getBotMetaFromJarFile(jarFile);
+
+                synchronized (activeBots) {
+                    for (JavaDiscordBot activeBot : activeBots) {
+                        if (activeBot.getMeta().botName().equalsIgnoreCase(meta.botName())) {
+                            logger.warn("⚠️ Bot '{}' is already enabled!", meta.botName());
+                            return false;
+                        }
+                    }
+                }
+
+                URL jarUrl = jarFile.toURI().toURL();
+                botClassLoader = new URLClassLoader(new URL[]{jarUrl}, this.getClass().getClassLoader());
+
+                Class<?> mainClass = Class.forName(meta.mainClassPath(), true, botClassLoader);
+                if (!JavaDiscordBot.class.isAssignableFrom(mainClass)) {
+                    logger.error("❌ Class '{}' does not extend JavaDiscordBot!", meta.mainClassPath());
+                    botClassLoader.close();
+                    return false;
+                }
+
+                JavaDiscordBot botInstance = (JavaDiscordBot) mainClass.getDeclaredConstructor().newInstance();
+                java.lang.reflect.Method setMetaMethod = JavaDiscordBot.class.getDeclaredMethod("internalSetMeta", IBotMeta.class);
+                setMetaMethod.setAccessible(true);
+                setMetaMethod.invoke(botInstance, meta);
+
+                new Thread(() -> startBotSafely(botInstance, meta), "Bot-" + meta.botName()).start();
+                return true;
+            } catch (Exception e) {
+                if (botClassLoader != null) {
+                    try {
+                        botClassLoader.close();
+                    } catch (IOException closeEx) {
+                        logger.debug("Failed to close URLClassLoader after error", closeEx);
+                    }
+                }
+                logger.error("❌ Failed to enable bot '{}': {}", jarFileName, e.getMessage(), e);
+                return false;
+            }
+
+/* 26.11.0 - fix zip file closed when re-enable bot
             URLClassLoader botClassLoader = new URLClassLoader(
                     new URL[]{jarUrl},
                     this.getClass().getClassLoader()
@@ -325,7 +438,7 @@ public class BotLoader implements IBotLoader {
             new Thread(() -> startBotSafely(botInstance, meta), "Bot-" + meta.botName()).start();
 
             return true;
-
+*/
         } catch (Exception e) {
             logger.error("❌ Failed to enable bot '{}': {}", jarFileName, e.getMessage(), e);
             return false;

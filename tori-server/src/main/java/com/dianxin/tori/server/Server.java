@@ -3,7 +3,6 @@ package com.dianxin.tori.server;
 import com.dianxin.tori.api.ToriServer;
 import com.dianxin.tori.api.bot.IBotLoader;
 import com.dianxin.tori.api.config.ServerConfiguration;
-import com.dianxin.tori.api.utils.ExceptionUtils;
 import com.dianxin.tori.base.console.commands.ConsoleCommandManager;
 import com.dianxin.tori.base.lifecycle.ExecutorManager;
 import com.dianxin.tori.base.scheduler.Scheduler;
@@ -57,10 +56,6 @@ public class Server implements ToriServer {
     }
 
     private void setupFunctionsViaConfigs() {
-        if(serverConfiguration.isSuppressingSomePackageOnStackTraceEnabled()) {
-            var exceptionUtils = ExceptionUtils.getInstance(); // just use constructor.
-        }
-
         if(serverConfiguration.isIgnoreErrorsOnRestAction()) {
             RestAction.setPassContext(true);
         }
@@ -199,6 +194,7 @@ public class Server implements ToriServer {
         this.consoleCommandManager.register(new RestartConsoleCommand());
         this.consoleCommandManager.register(new GcConsoleCommand());
         this.consoleCommandManager.register(new UpdateConsoleCommand());
+        this.consoleCommandManager.register(new TelnetConsoleCommand());
 
         this.consoleCommandManager.startListening();
     }

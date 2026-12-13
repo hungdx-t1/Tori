@@ -1,6 +1,6 @@
 package com.dianxin.tori.base.env;
 
-import io.github.cdimascio.dotenv.Dotenv;
+import com.dianxin.tori.base.recode.cdimascio.dotenv.Dotenv;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
