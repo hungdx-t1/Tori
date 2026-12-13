@@ -76,7 +76,7 @@ val datPath = "META-INF/org/apache/logging/log4j/core/config/plugins"
 val mergedDatDir = layout.buildDirectory.dir("generated/log4j")
 
 val mergeLog4jPluginsDat = tasks.register("mergeLog4jPluginsDat") {
-    dependsOn(tasks.named("classes"))   // để có .dat của GuiLogAppender do annotation processor sinh ra
+    dependsOn(tasks.named("classes"))   // have .dat of GuiLogAppender by annotation processor produce
     val runtimeCp = configurations.runtimeClasspath
     val ownClasses = sourceSets.main.get().output.classesDirs
     val outFile = mergedDatDir.map { it.file("core-plugins.dat") }
