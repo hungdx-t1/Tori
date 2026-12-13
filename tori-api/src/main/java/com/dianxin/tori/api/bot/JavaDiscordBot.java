@@ -3,7 +3,6 @@ package com.dianxin.tori.api.bot;
 import com.dianxin.tori.api.ToriProvider;
 import com.dianxin.tori.base.annotations.ReleasedSince;
 import com.dianxin.tori.base.console.commands.ConsoleCommandManager;
-import com.dianxin.tori.api.controller.VersionController;
 import com.dianxin.tori.base.env.VirtualEnvironmentConfiguration;
 import com.dianxin.tori.base.scheduler.Scheduler;
 import net.dv8tion.jda.api.JDA;
@@ -148,8 +147,6 @@ public abstract class JavaDiscordBot {
         }
 
         started = true;
-
-        VersionController.checkJDACompatibilityOrThrow();
 
         JDABuilder jdaBuilder = this.builder();
         this.jda = jdaBuilder

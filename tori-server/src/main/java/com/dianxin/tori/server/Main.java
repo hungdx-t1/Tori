@@ -3,7 +3,6 @@ package com.dianxin.tori.server;
 import com.dianxin.tori.api.ToriProvider;
 import com.dianxin.tori.api.base.Constants;
 import com.dianxin.tori.api.config.ServerConfiguration;
-import com.dianxin.tori.api.controller.VersionController;
 import com.dianxin.tori.base.env.VirtualEnvironmentConfiguration;
 import com.dianxin.tori.server.gui.ToriServerGui;
 import com.dianxin.tori.server.logger.ConsoleMode;
@@ -27,6 +26,7 @@ import java.awt.*;
 import java.time.Instant;
 import java.util.Arrays;
 
+@SuppressWarnings({"UnnecessaryModifier", "JavaPrintToLogpoint"})
 public class Main {
     public static final Instant BOOT_TIME = Instant.now(); // save when press start
     private static final Logger log = LoggerFactory.getLogger(Main.class);
@@ -65,14 +65,6 @@ public class Main {
         log.info("Starting Tori server, please wait...");
 
         VirtualEnvironmentConfiguration.wakeup();
-
-        try {
-            VersionController.checkCompatibilityOrThrow();
-        } catch (UnsupportedOperationException e) {
-            log.error("❌ {}", e.getMessage(), e);
-            System.exit(-1);
-            return;
-        }
 
         ServerConfiguration config = ToriBootstrap.init();
 
@@ -183,7 +175,7 @@ public class Main {
         log.info("Using Tori server v{}", Constants.TORI_SERVER_VERSION);
 
         UpdateChecker.checkForUpdateAsync().queue(
-                success -> {},
+                _ -> {},
                 error -> log.error("Error while checking for updates.", error)
         );
     }
