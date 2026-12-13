@@ -10,6 +10,11 @@ import java.util.Collections
 import java.util.Enumeration
 import java.util.zip.ZipFile
 import java.io.OutputStream
+import org.gradle.api.publish.maven.tasks.AbstractPublishToMaven
+
+tasks.withType<AbstractPublishToMaven>().configureEach {
+    enabled = false
+}
 
 plugins {
     alias(libs.plugins.shadow)
