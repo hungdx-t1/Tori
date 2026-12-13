@@ -2,6 +2,14 @@
 import com.github.jengelman.gradle.plugins.shadow.transformers.Log4j2PluginsCacheFileTransformer
 import org.gradle.api.tasks.JavaExec
 import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
+import org.gradle.kotlin.dsl.java
+import java.io.File
+import java.net.URL
+import java.net.URLClassLoader
+import java.util.Collections
+import java.util.Enumeration
+import java.util.zip.ZipFile
+import java.io.OutputStream
 
 plugins {
     alias(libs.plugins.shadow)
@@ -65,24 +73,46 @@ dependencies {
 }
 
 val datPath = "META-INF/org/apache/logging/log4j/core/config/plugins"
+val mergedDatDir = layout.buildDirectory.dir("generated/log4j")
 
-val extractLog4jCoreDat = tasks.register<Copy>("extractLog4jCoreDat") {
-    val coreJar = configurations.runtimeClasspath.map { cp ->
-        cp.files.first { it.name.startsWith("log4j-core-") }
+val mergeLog4jPluginsDat = tasks.register("mergeLog4jPluginsDat") {
+    dependsOn(tasks.named("classes"))   // để có .dat của GuiLogAppender do annotation processor sinh ra
+    val runtimeCp = configurations.runtimeClasspath
+    val ownClasses = sourceSets.main.get().output.classesDirs
+    val outFile = mergedDatDir.map { it.file("core-plugins.dat") }
+    inputs.files(runtimeCp, ownClasses)
+    outputs.file(outFile)
+
+    doLast {
+        val jars = runtimeCp.get().files.filter { it.extension == "jar" }
+        val urls = mutableListOf<URL>()
+        jars.forEach { jar ->
+            ZipFile(jar).use { z ->
+                if (z.getEntry("$datPath/Log4j2Plugins.dat") != null)
+                    urls += URL("jar:${jar.toURI()}!/$datPath/Log4j2Plugins.dat")
+            }
+        }
+        ownClasses.files.map { File(it, "$datPath/Log4j2Plugins.dat") }
+            .filter { it.exists() }.forEach { urls += it.toURI().toURL() }
+
+        val tool = jars.filter { it.name.startsWith("log4j-core-") || it.name.startsWith("log4j-api-") }
+        val loader = URLClassLoader(tool.map { it.toURI().toURL() }.toTypedArray(), null)
+        val cls = loader.loadClass("org.apache.logging.log4j.core.config.plugins.processor.PluginCache")
+        val cache = cls.getConstructor().newInstance()
+        cls.getMethod("loadCacheFiles", Enumeration::class.java)
+            .invoke(cache, Collections.enumeration(urls))
+        val f = outFile.get().asFile
+        f.parentFile.mkdirs()
+        f.outputStream().use { cls.getMethod("writeCache", OutputStream::class.java).invoke(cache, it) }
+        loader.close()
     }
-    from(zipTree(coreJar)) {
-        include("$datPath/Log4j2Plugins.dat")
-        eachFile { path = "core-plugins.dat" }   // rename to prevent exclude
-        includeEmptyDirs = false
-    }
-    into(layout.buildDirectory.dir("generated/log4j"))
 }
 
-fun ShadowJar.useCoreLog4jDat() {
-    dependsOn(extractLog4jCoreDat)
+fun ShadowJar.useMergedLog4jDat() {
+    dependsOn(mergeLog4jPluginsDat)
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-    exclude("$datPath/Log4j2Plugins.dat")          // loại .dat của mọi thư viện khác
-    from(layout.buildDirectory.dir("generated/log4j")) {
+    exclude("$datPath/Log4j2Plugins.dat")
+    from(mergedDatDir) {
         rename("core-plugins.dat", "Log4j2Plugins.dat")
         into(datPath)
     }
@@ -134,5 +164,5 @@ val runDaveJar = tasks.register<JavaExec>("runDaveJar") {
     })
 }
 
-tasks.shadowJar { useCoreLog4jDat() }
-shadowJarDave.configure { useCoreLog4jDat() }
+tasks.shadowJar { useMergedLog4jDat() }
+shadowJarDave.configure { useMergedLog4jDat() }
