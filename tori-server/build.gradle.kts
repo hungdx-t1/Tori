@@ -1,6 +1,7 @@
 // tori-server build.gradle.kts
 import com.github.jengelman.gradle.plugins.shadow.transformers.Log4j2PluginsCacheFileTransformer
 import org.gradle.api.tasks.JavaExec
+import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
 
 plugins {
     alias(libs.plugins.shadow)
@@ -9,6 +10,8 @@ plugins {
 dependencies {
     api(project(":tori-base"))
     api(project(":tori-api"))
+
+    annotationProcessor(libs.log4j.core)
 
     implementation(libs.reflections) {
         exclude(group = "org.slf4j", module = "slf4j-api")
@@ -41,7 +44,7 @@ tasks.shadowJar {
     archiveClassifier.set("")
 
     mergeServiceFiles()
-    transform(Log4j2PluginsCacheFileTransformer::class.java)
+    // transform(Log4j2PluginsCacheFileTransformer::class.java)
 
     manifest {
         attributes["Main-Class"] = "com.dianxin.tori.server.Main"
@@ -61,6 +64,30 @@ dependencies {
     add(daveRuntimeClasspath.name, project(":tori-extension-dave"))
 }
 
+val datPath = "META-INF/org/apache/logging/log4j/core/config/plugins"
+
+val extractLog4jCoreDat = tasks.register<Copy>("extractLog4jCoreDat") {
+    val coreJar = configurations.runtimeClasspath.map { cp ->
+        cp.files.first { it.name.startsWith("log4j-core-") }
+    }
+    from(zipTree(coreJar)) {
+        include("$datPath/Log4j2Plugins.dat")
+        eachFile { path = "core-plugins.dat" }   // rename to prevent exclude
+        includeEmptyDirs = false
+    }
+    into(layout.buildDirectory.dir("generated/log4j"))
+}
+
+fun ShadowJar.useCoreLog4jDat() {
+    dependsOn(extractLog4jCoreDat)
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    exclude("$datPath/Log4j2Plugins.dat")          // loại .dat của mọi thư viện khác
+    from(layout.buildDirectory.dir("generated/log4j")) {
+        rename("core-plugins.dat", "Log4j2Plugins.dat")
+        into(datPath)
+    }
+}
+
 val shadowJarDave = tasks.register<com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar>("shadowJarDave") {
     group = "shadow"
     description = "Builds shaded JAR with tori-extension-dave (Java 25)"
@@ -72,7 +99,7 @@ val shadowJarDave = tasks.register<com.github.jengelman.gradle.plugins.shadow.ta
     configurations = listOf(daveRuntimeClasspath)
 
     mergeServiceFiles()
-    transform(Log4j2PluginsCacheFileTransformer::class.java)
+    // transform(Log4j2PluginsCacheFileTransformer::class.java)
 
     manifest {
         attributes["Main-Class"] = "com.dianxin.tori.server.Main"
@@ -106,3 +133,6 @@ val runDaveJar = tasks.register<JavaExec>("runDaveJar") {
         languageVersion.set(JavaLanguageVersion.of(25))
     })
 }
+
+tasks.shadowJar { useCoreLog4jDat() }
+shadowJarDave.configure { useCoreLog4jDat() }

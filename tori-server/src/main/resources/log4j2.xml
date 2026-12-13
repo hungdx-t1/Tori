@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<Configuration status="WARN">
+<Configuration status="WARN"
+               packages="net.minecrell.terminalconsole,com.dianxin.tori.server.logger">
     <Appenders>
         <TerminalConsole name="TerminalConsole">
             <PatternLayout
