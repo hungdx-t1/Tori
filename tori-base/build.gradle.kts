@@ -1,12 +1,6 @@
 // tori-base build.gradle.kts
 dependencies {
     // Logger dependencies
-    implementation(libs.jansi)
-    api(libs.terminalconsoleappender) {
-        exclude(group = "org.apache.logging.log4j", module = "log4j-core")
-        exclude(group = "org.jline", module = "jline-reader")
-    }
-    implementation(libs.jline.reader)
     api(libs.log4j.api)
     api(libs.log4j.core)
     api(libs.log4j.slf4j2.impl) {

@@ -24,6 +24,10 @@ dependencies {
     api(project(":tori-base"))
     api(project(":tori-api"))
 
+    api(libs.jline.reader)
+    api(libs.jline.terminal)
+    runtimeOnly(libs.jline.terminal.jni)
+
     annotationProcessor(libs.log4j.core)
 
     implementation(libs.reflections) {

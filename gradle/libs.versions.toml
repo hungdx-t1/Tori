@@ -39,9 +39,12 @@ junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher
 
 # tori-base
 jansi = { module = "org.fusesource.jansi:jansi", version.ref = "jansi" }
-#terminalconsoleappender = { module = "net.minecrell:terminalconsoleappender", version.ref = "terminalconsoleappender" }
-terminalconsoleappender = { module = "com.github.hungdx-t1:TerminalAppender4", version.ref = "terminalconsoleappender" }
+# terminalconsoleappender = { module = "net.minecrell:terminalconsoleappender", version.ref = "terminalconsoleappender" } -- removed
+# terminalconsoleappender = { module = "com.github.hungdx-t1:TerminalAppender4", version.ref = "terminalconsoleappender" } -- removed
 jline-reader = { module = "org.jline:jline-reader", version.ref = "jline" }
+jline-terminal = { module = "org.jline:jline-terminal", version.ref = "jline" }
+# Native terminal provider for real interactive terminals.
+jline-terminal-jni = { module = "org.jline:jline-terminal-jni", version.ref = "jline" }
 log4j-api = { module = "org.apache.logging.log4j:log4j-api", version.ref = "log4j" }
 log4j-core = { module = "org.apache.logging.log4j:log4j-core", version.ref = "log4j" }
 log4j-slf4j2-impl = { module = "org.apache.logging.log4j:log4j-slf4j2-impl", version.ref = "log4j" }
@@ -50,7 +53,7 @@ snakeyaml = { module = "org.yaml:snakeyaml", version.ref = "snakeyaml" }
 jackson-core = { module = "com.fasterxml.jackson.core:jackson-core", version.ref = "jackson2" }
 jackson-databind = { module = "com.fasterxml.jackson.core:jackson-databind", version.ref = "jackson2" }
 tools-jackson-databind = { module = "tools.jackson.core:jackson-databind", version.ref = "jackson3" }
-dotenv-java = { module = "io.github.cdimascio:dotenv-java", version.ref = "dotenv" }
+# dotenv-java = { module = "io.github.cdimascio:dotenv-java", version.ref = "dotenv" } -- removed
 annotations = { module = "org.jetbrains:annotations", version.ref = "annotations" }
 jspecify = { module = "org.jspecify:jspecify", version.ref = "jspecify" }
 

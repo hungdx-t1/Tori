@@ -6,8 +6,8 @@ import com.dianxin.tori.api.config.ServerConfiguration;
 import com.dianxin.tori.base.env.VirtualEnvironmentConfiguration;
 import com.dianxin.tori.server.gui.ToriServerGui;
 import com.dianxin.tori.server.logger.ConsoleMode;
+import com.dianxin.tori.server.logger.appender.TerminalConsoleAppender;
 import com.dianxin.tori.server.updater.UpdateChecker;
-import net.minecrell.terminalconsole.TerminalConsoleAppender;
 import org.apache.logging.log4j.Level;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.core.Appender;
@@ -180,7 +180,6 @@ public class Main {
         );
     }
 
-
     private static void applyConsoleMode(String modeConfig) {
         ConsoleMode mode = ConsoleMode.fromString(modeConfig);
 
@@ -205,7 +204,7 @@ public class Main {
                 ? filterable.getFilter()
                 : null;
 
-        var builder = TerminalConsoleAppender.newBuilder();
+        TerminalConsoleAppender.Builder builder = TerminalConsoleAppender.newBuilder();
         builder.setName(appenderName);
         builder.setFilter(filter);
         builder.setLayout(newLayout);
