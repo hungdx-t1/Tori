@@ -3,7 +3,7 @@
 [versions]
 tori = "27.0.1"
 junit = "6.1.3" # https://mvnrepository.com/artifact/org.junit.jupiter/junit-jupiter-api
-jdave = "0.1.8" #
+jdave = "0.1.9" # https://mvnrepository.com/artifact/club.minnced/jdave-api
 shadow = "9.6.1"
 
 # tori-base
