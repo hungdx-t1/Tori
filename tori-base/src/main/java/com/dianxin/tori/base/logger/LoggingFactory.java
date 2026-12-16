@@ -6,6 +6,8 @@ import java.util.Objects;
  * Centralized logger factory for Tori Server.
  * <br>
  * All supported logging APIs should route to Log4j2 Core.
+ *
+ * @since 27.0
  */
 @SuppressWarnings("unused")
 public class LoggingFactory {
