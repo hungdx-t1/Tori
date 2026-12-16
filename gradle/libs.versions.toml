@@ -21,8 +21,8 @@ jspecify = "1.0.1" # https://mvnrepository.com/artifact/org.jspecify/jspecify
 
 # tori-api & tori-lavaplayer
 jda = "6.8.0" # https://github.com/discord-jda/JDA
-tink = "1.24.0"
-jsoup = "1.23.2"
+tink = "1.24.0" # https://mvnrepository.com/artifact/com.google.crypto.tink/tink
+jsoup = "1.24.1" # https://mvnrepository.com/artifact/org.jsoup/jsoup
 lavaplayer = "2.2.7"
 commons-codec = "1.23.0"
 commons-io = "2.22.0"
