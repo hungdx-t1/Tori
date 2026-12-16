@@ -27,11 +27,11 @@ lavaplayer = "2.2.7" # https://mvnrepository.com/artifact/dev.arbjerg/lavaplayer
 commons-codec = "1.23.0" # https://mvnrepository.com/artifact/commons-codec/commons-codec
 commons-io = "2.22.0" # https://mvnrepository.com/artifact/commons-io/commons-io
 rhino-engine = "1.9.3" # https://mvnrepository.com/artifact/org.mozilla/rhino
-lavalink-youtube = "1.18.2"
+lavalink-youtube = "1.18.2" # https://github.com/lavalink-devs/youtube-source
 
 # tori-server
-reflections = "0.10.2"
-flatlaf = "3.8"
+reflections = "0.10.2" # https://mvnrepository.com/artifact/org.reflections/reflections
+flatlaf = "3.8" # https://mvnrepository.com/artifact/com.formdev/flatlaf
 
 [libraries]
 junit-jupiter-api = { module = "org.junit.jupiter:junit-jupiter-api", version.ref = "junit" }
