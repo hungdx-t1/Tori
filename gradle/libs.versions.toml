@@ -7,17 +7,17 @@ jdave = "0.1.9" # https://mvnrepository.com/artifact/club.minnced/jdave-api
 shadow = "9.6.1"
 
 # tori-base
-jansi = "2.4.3"
-terminalconsoleappender = "1.5.0-beta" # forked
-jline = "4.7.1"
-log4j = "2.26.1"
-slf4j = "2.0.20"
-snakeyaml = "2.7"
-jackson2 = "2.21.9"
-jackson3 = "3.3.0"
-dotenv = "3.2.0"
-annotations = "26.1.0"
-jspecify = "1.0.1"
+jansi = "2.4.3" # https://mvnrepository.com/artifact/org.fusesource.jansi/jansi
+terminalconsoleappender = "1.5.0-beta" # forked -- no longer use
+jline = "4.7.1" # https://mvnrepository.com/artifact/org.jline/jline
+log4j = "2.26.1" # https://mvnrepository.com/artifact/org.apache.logging.log4j/log4j-core
+slf4j = "2.0.20" # https://mvnrepository.com/artifact/org.slf4j/slf4j-api
+snakeyaml = "2.7" # https://mvnrepository.com/artifact/org.yaml/snakeyaml
+jackson2 = "2.21.9" # https://mvnrepository.com/artifact/com.fasterxml.jackson.core/jackson-core
+jackson3 = "3.3.1" # https://mvnrepository.com/artifact/tools.jackson.core/jackson-core
+dotenv = "3.2.0" # shaded -- no longer use
+annotations = "26.1.0" # https://mvnrepository.com/artifact/org.jetbrains/annotations
+jspecify = "1.0.1" # https://mvnrepository.com/artifact/org.jspecify/jspecify
 
 # tori-api & tori-lavaplayer
 jda = "6.8.0" # https://github.com/discord-jda/JDA
